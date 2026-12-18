@@ -88,7 +88,7 @@ Full proofs, rounding conditions and complexity accounting are in [docs/search.m
 
 In one column let $b_1\le b_2\le\dots$ be the edge costs in ascending order. Keep the first four with their sources, and $b_5$ as a lower bound on the rest.
 
-**Theorem.** Let the table be finite with $m\ge5$ and exact sums. Disable any $h<4$ sources and take any live scores whose range $u-l$ is at most $R$. If
+**Theorem.** Let the table be finite with $m\ge5$ and exact sums. Disable any $h\lt 4$ sources and take any live scores whose range $u-l$ is at most $R$. If
 
 ```math
 b_5-b_{h+1}>R
@@ -190,7 +190,7 @@ Compactness gives finite portfolios of programs that jointly cover all challenge
 
 #### 3.3 A cycle spectrum, and what it cannot see
 
-Take a layered weighted graph with $r$ edge types, so that one lap is $r$ steps. For the product these are $i\to k\to j$ and a return edge $j\to i$ of cost $-H_{ij}$. A normalized circulation $p$ puts a distribution $p_\ell$ on each type with matching marginals, and has deficit $\delta(p)=-\sum c_e\,p_\ell(e)$. The largest deficit $\gamma$ is minus $r$ times the minimum cycle mean. For a probability vector $\theta$ on a set $L$ of repairable types and $\beta\ge0$, put
+Take a layered weighted graph with $r$ edge types, so that one lap is $r$ steps. For the product these are $i\to k\to j$ and a return edge $j\to i$ of cost $-H_{ij}$. A normalized circulation $p$ puts a distribution $p_\ell$ on each type with matching marginals, and has deficit $\delta(p)=-\sum c_e p_\ell(e)$. The largest deficit $\gamma$ is minus $r$ times the minimum cycle mean. For a probability vector $\theta$ on a set $L$ of repairable types and $\beta\ge0$, put
 
 ```math
 F_{\theta,\beta}=\exp\max_p\Bigl(\sum_\ell\theta_\ell\,\mathsf H(p_\ell)+\beta\,\delta(p)\Bigr).
@@ -198,7 +198,7 @@ F_{\theta,\beta}=\exp\max_p\Bigl(\sum_\ell\theta_\ell\,\mathsf H(p_\ell)+\beta\,
 
 Each $F_{\theta,\beta}$ is additive, multiplicative, monotone and invariant under potentials.
 
-**Theorem.** With budget $W$ added once per lap, let $d_W$ be the fewest edges of types in $L$ whose deletion leaves no strictly negative cycle, and $\nu_W$ the largest family of negative cycles sharing no edge of a type in $L$. For $W<\gamma$,
+**Theorem.** With budget $W$ added once per lap, let $d_W$ be the fewest edges of types in $L$ whose deletion leaves no strictly negative cycle, and $\nu_W$ the largest family of negative cycles sharing no edge of a type in $L$. For $W\lt \gamma$,
 
 ```math
 \lim_{m\to\infty}\nu_{mW}(G^{\otimes m})^{1/m}=\lim_{m\to\infty}d_{mW}(G^{\otimes m})^{1/m}=\inf_{\theta,\,\beta\ge0}e^{-\beta W}F_{\theta,\beta}(G),
@@ -234,13 +234,13 @@ At $c=n^{9/4}$ the worst-case exponent of this model lies between $11/4$ and $45
 
 with equality for disjoint unions of complete rectangles.
 
-*Proof.* Write $D=FF^\top F$. For $X$ supported where $F>0$, apply Cauchy–Schwarz to $\sum_jX_{ij}F_{rj}$ after splitting each term as $\sqrt{F_{ij}F_{rj}}\cdot X_{ij}\sqrt{F_{rj}/F_{ij}}$, then sum over $i$ and $r$:
+*Proof.* Write $D=FF^\top F$. For $X$ supported where $F\gt 0$, apply Cauchy–Schwarz to $\sum_jX_{ij}F_{rj}$ after splitting each term as $\sqrt{F_{ij}F_{rj}}\cdot X_{ij}\sqrt{F_{rj}/F_{ij}}$, then sum over $i$ and $r$:
 
 ```math
 \lVert XF^{\top}\rVert_F^{2}\le\sum_{F_{ij}>0}\frac{X_{ij}^{2}}{F_{ij}}\,D_{ij}.
 ```
 
-Take $X_{ij}=F_{ij}^2/D_{ij}$. The right side becomes $t=\sum F_{ij}^3/D_{ij}=\operatorname{tr}(XF^\top)$. Since $\operatorname{tr}Y\le\sqrt{\operatorname{rank}Y}\,\lVert Y\rVert_F$, we get $t\le\sqrt{\operatorname{rank}(F)\,t}$. ∎
+Take $X_{ij}=F_{ij}^2/D_{ij}$. The right side becomes $t=\sum F_{ij}^3/D_{ij}=\operatorname{tr}(XF^\top)$. Since $\operatorname{tr}Y\le\sqrt{\operatorname{rank}Y}\cdot\lVert Y\rVert_F$, we get $t\le\sqrt{t\operatorname{rank}(F)}$. ∎
 
 For a binary matrix $G$ with $a$ rows, $d$ columns, density $p$ and $N=\max(a,d)$, this feeds two bounds on the quantity $B_u(G)$ of §4.2 under uniform edge weights. With $\lambda=\lVert G-pJ\rVert_{\mathrm{op}}$ and singular values $\sigma_i$,
 
@@ -271,7 +271,7 @@ An explicit full-rank family of order $2m$ has $S=3m-2$ while its best global vi
 
 Let $N_W(C)$ be the fewest entries of $C$ lying more than $W$ above some additive minorant $u_i+v_j$.
 
-**Theorem.** Assignment and flow computations on the factors alone produce one table $S_*\le C$ with $\#\lbrace C-S_*>2W\rbrace\le2N_W(C)$ for all widths $W$ simultaneously. Under the promise $N_{O(n^\lambda)}(C)=O(n^\sigma)$ the exponent is $\max\lbrace p(\lambda),q(\sigma)\rbrace$, where $p$ is the exponent for weights bounded by $n^\lambda$ and $q$ the exponent for $n^\sigma$ requested outputs.
+**Theorem.** Assignment and flow computations on the factors alone produce one table $\hat S\le C$ such that at most $2N_W(C)$ entries of $C-\hat S$ exceed $2W$, for all widths $W$ simultaneously. Under the promise $N_{O(n^\lambda)}(C)=O(n^\sigma)$ the exponent is $\max\lbrace p(\lambda),q(\sigma)\rbrace$, where $p$ is the exponent for weights bounded by $n^\lambda$ and $q$ the exponent for $n^\sigma$ requested outputs.
 
 Composition does not preserve this geometry: one cheap middle state can turn linearly many input exceptions into $n^2/4$ output exceptions.
 
@@ -313,7 +313,7 @@ Suppose $g$ actual rows of the unknown product $C$ generate it by shifted maxima
 
 The algorithm sees only $A$ and $B$. From one computed row $v$ it forms the tightest lower bound $p_i+v_j$, under which every path's reduced cost splits into two nonnegative parts. Listing paths within a band of that bound certifies exact answers wherever the bound is close, and a descent on directly computed columns finds the next useful row.
 
-**Theorem.** With $Q(w)=\#\lbrace(i,k,j):A_{ik}+B_{kj}-C_{ij}\le w\rbrace$ and $\delta=0$, the deterministic cost is $O(g^2n^2+gQ(0))$, which is $O(g^2n^2)$ when optimal paths are unique. With integer error and band $b\ge4g(g+1)\delta$, fresh random cuts give expected $O(g^2n^2+gn^2\log n+gQ(4b))$. Returned values are exact in all cases.
+**Theorem.** Let $Q(w)$ count the triples $(i,k,j)$ with $A_{ik}+B_{kj}-C_{ij}\le w$. With $\delta=0$, the deterministic cost is $O(g^2n^2+gQ(0))$, which is $O(g^2n^2)$ when optimal paths are unique. With integer error and band $b\ge4g(g+1)\delta$, fresh random cuts give expected $O(g^2n^2+gn^2\log n+gQ(4b))$. Returned values are exact in all cases.
 
 A small factorization through arbitrary latent rows is a weaker hypothesis and is not covered. The `experimental` feature implements this search.
 

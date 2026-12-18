@@ -14,17 +14,17 @@ After searching the four entries, scan uncertain columns directly. If the number
 
 ## One condition covers all queries in a range
 
-Suppose the base table is finite, $m\ge5$, and sums are exact. Allow any $h<4$ sources to be disabled and any live scores with $u-l\le R$. A column is settled for **every** such query if
+Suppose the base table is finite, $m\ge5$, and sums are exact. Allow any $h\lt 4$ sources to be disabled and any live scores with $u-l\le R$. A column is settled for **every** such query if
 
 $$b_5-b_{h+1}>R.$$
 
-At least one of the first $h+1$ entries is live. Its score is at most $u+b_{h+1}$, which is strictly below the lower bound $l+b_5$. This argument holds simultaneously over choices of disabled sources, ties, and query order, including queries selected after seeing the table. For floating-point weights use the sufficient condition $\operatorname{fl}(u+b_{h+1})<\operatorname{fl}(l+b_5)$ with each addition rounded once. A rounded subtraction can lose the strict inequality.
+At least one of the first $h+1$ entries is live. Its score is at most $u+b_{h+1}$, which is strictly below the lower bound $l+b_5$. This argument holds simultaneously over choices of disabled sources, ties, and query order, including queries selected after seeing the table. For floating-point weights use the sufficient condition $\operatorname{fl}(u+b_{h+1})\lt \operatorname{fl}(l+b_5)$ with each addition rounded once. A rounded subtraction can lose the strict inequality.
 
 Let $H_R$ count columns failing the gap condition for this $h$. The query takes
 
 $$O(m+n+m H_R).$$
 
-Each unresolved column costs at most $O(m)$. On a full fallback, $n<128H_R$, so the same expression pays for the whole scan. Missing edges are supported by the implementation. The gap count above assumes a finite base table. Temporary edits add the ordinary repair cost.
+Each unresolved column costs at most $O(m)$. On a full fallback, $n\lt 128H_R$, so the same expression pays for the whole scan. Missing edges are supported by the implementation. The gap count above assumes a finite base table. Temporary edits add the ordinary repair cost.
 
 ## A distributional bound that includes ties
 
@@ -63,7 +63,7 @@ This charges for reading the entire base matrix, including the edges rejected by
 
 ### A bound that allows different edge distributions
 
-Consider exact addition and a fixed box chosen independently of the costs. Its largest interval width is $R$. Within each column assume independent costs, with arbitrary source-specific distributions. Dependence between columns is allowed. Let $\rho$ bound the probability mass of every closed interval of width $R$ for every cost. Then for one destination and $1\le t<m$,
+Consider exact addition and a fixed box chosen independently of the costs. Its largest interval width is $R$. Within each column assume independent costs, with arbitrary source-specific distributions. Dependence between columns is allowed. Let $\rho$ bound the probability mass of every closed interval of width $R$ for every cost. Then for one destination and $1\le t\lt m$,
 
 $$\mathbb E|S|\le 1+m\rho,\qquad
 \Pr(|S|\ge 1+t)\le \min(1,\tbinom mt\rho^t).$$
