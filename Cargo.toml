@@ -1,0 +1,28 @@
+[package]
+name = "tropical-kit"
+version = "1.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "Exact min-plus and max-plus matrix products, indexed transitions and Viterbi decoding"
+license = "MIT"
+readme = "README.md"
+repository = "https://github.com/corykiser/tropical-kit"
+keywords = ["tropical", "min-plus", "max-plus", "viterbi", "monge"]
+categories = ["algorithms", "mathematics", "science"]
+include = ["src/**", "examples/**", "tests/**", "benches/**", "docs/**", "tools/**", "README.md", "LICENSE", "Cargo.toml", "Cargo.lock"]
+
+[package.metadata.docs.rs]
+all-features = true
+
+[features]
+default = []
+experimental = []
+precision32 = []
+
+[profile.bench]
+lto = "thin"
+codegen-units = 1
+
+[[bench]]
+name = "transitions"
+harness = false
