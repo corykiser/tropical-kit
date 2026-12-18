@@ -9,9 +9,10 @@ C_{ij}=\min_k\,(A_{ik}+B_{kj}),\qquad k_{ij}=\text{the least }k\text{ attaining 
 ## What is and is not claimed
 
 - **The min-plus exponent is not determined here.** No superquadratic lower bound is proved for unrestricted algorithms, and no known upper bound is improved. Whether the exponent equals two is open.
+- **Machine-checked** means the statement is proved in Lean 4 with Mathlib in [`lean/`](lean), with no `sorry` and only Lean's standard axioms. The [table below](#machine-checked-proofs) lists exactly which statements those are.
 - **Proved here** means the full argument is in [docs/search.md](docs/search.md) or in this file, and the library's tests exercise the code that depends on it.
 - **Working proof** means a proof is written in the author's research notes and has not been independently reviewed. This file gives the statement and, where it is short, the argument. The full notes are not part of this repository.
-- **No priority is claimed for anything.** No literature search has established that any result below is new. The notes single out four items as candidates for independent review: the reciprocal completion inequality (§3.5), the crossing-tree parameter (§3.7), the uniform adaptive-rank guarantee (§3.10) and the implicit-generator descent (§3.11).
+- **No priority is claimed for anything.** No literature search has established that any result below is new. The notes single out four items as candidates for independent review: the reciprocal completion inequality (§3.5, now machine-checked), the crossing-tree parameter (§3.7), the uniform adaptive-rank guarantee (§3.10) and the implicit-generator descent (§3.11).
 - Every kernel returns the exact answer on every valid input. Structure affects running time only.
 
 ## Using the library
@@ -98,6 +99,8 @@ then the column's winner is among the four listed edges for every such query.
 
 *Proof.* At least one of the first $h+1$ listed sources is live, and its score is at most $u+b_{h+1}$. Every unlisted source scores at least $l+b_5$, which is strictly larger. ∎
 
+Machine-checked as `shortlist_winner_listed`, for any score map that is monotone in both arguments, which includes rounded floating-point addition.
+
 The condition holds simultaneously for all choices of disabled sources and all queries in the range, including queries chosen after seeing the table. Strictness is necessary: with edges $[1,0,0,0,0]$ and scores $[0,1,1,1,1]$ all five sources tie at one and the omitted source 0 wins by index. If $H_R$ columns fail the condition, a query costs $O(m+n+mH_R)$.
 
 #### 2.2 A distributional bound that survives ties
@@ -124,6 +127,8 @@ U=\min_h\,(u_h+b_h),\qquad S=\lbrace k: l_k+b_k\le U\rbrace .
 
 *Proof.* Every query's minimum is at most $U$, so a source outside $S$ never wins. For $k\in S$, take its own lower endpoint and every other source's upper endpoint: its score is at most $U$ and all others are at least $U$. ∎
 
+Machine-checked as `box_winners`.
+
 The argument uses only monotonicity of addition, so it holds for rounded floating-point sums. Fix the box independently of the costs. If the costs within a column are independent and each puts mass at most $\rho$ on any interval as wide as the widest score range, then $\mathbb E\lvert S\rvert\le1+m\rho$, and the expected work for $q$ queries is $O(qm+mn+qn(1+m\rho))$.
 
 #### 2.4 A convex displacement filter
@@ -140,7 +145,7 @@ Survivors go to SMAWK on every sixteenth column, and monotone winners bracket th
 
 Choose any prices $p_k$. Sort queries by $x_k+p_k$ and each column by $B_{kj}-p_k$, with the same tie order.
 
-**Lemma.** A source that precedes another in both orders is at least as good at that destination, since the two keys add up to the true score $x_k+B_{kj}$.
+**Lemma.** A source that precedes another in both orders is at least as good at that destination, since the two keys add up to the true score $x_k+B_{kj}$. Machine-checked as `dominance`.
 
 So after processing a prefix of sources, a later source can only matter in columns where it outranks everything processed. `Plan::ranked` builds on this. The lemma gives exactness for every price vector. Speed depends on the table, and §3.10 states when it is provably fast.
 
@@ -164,7 +169,7 @@ Entropy is measured on the output pair, so a second witness for the same output 
 
 *Proof.* Write $D_{ikj}=d_{ij}+(D_{ikj}-d_{ij})$. Then $\mathsf H(x)-\sum x_{ij}d_{ij}=\sum x_{ij}\log_2(2^{-d_{ij}}/x_{ij})=\log_2Z-D_{\mathrm{KL}}(x\Vert x^*)$. ∎
 
-The two terms separate coverage error from path error. $Z$ adds under disjoint union, multiplies under synchronized products, and is unchanged by potentials.
+Machine-checked as `gap_identity` and `objective_isGreatest`. The two terms separate coverage error from path error. $Z$ adds under disjoint union, multiplies under synchronized products, and is unchanged by potentials.
 
 **Theorem.** Consider the task: output an explicit distribution on at most $\lvert P\rvert$ actual paths, with $O(\log n)$-bit integer weights, satisfying $\mathcal F(\pi)\ge\log_2Z-1$. For $\lvert P\rvert=O(n^\sigma)$ with $1\le\sigma\le2$ its exponent equals that of computing the requested entries of an unrestricted product. At $\sigma=2$ it equals $\tau$. This holds even when every $d_{ij}=O(\log n)$.
 
@@ -241,6 +246,8 @@ with equality for disjoint unions of complete rectangles.
 ```
 
 Take $X_{ij}=F_{ij}^2/D_{ij}$. The right side becomes $t=\sum F_{ij}^3/D_{ij}=\operatorname{tr}(XF^\top)$. Since $\operatorname{tr}Y\le\sqrt{\operatorname{rank}Y}\cdot\lVert Y\rVert_F$, we get $t\le\sqrt{t\operatorname{rank}(F)}$. ∎
+
+Machine-checked as `reciprocal_completion`. The Lean proof replaces the last step: with $P$ the orthogonal projector onto the column space of $F$, expanding $0\le\lVert XF^\top-P\rVert_F^2$ gives $2t\le\lVert XF^\top\rVert_F^2+\operatorname{rank}(F)\le t+\operatorname{rank}(F)$. The equality case and the two bounds below are not formalized.
 
 For a binary matrix $G$ with $a$ rows, $d$ columns, density $p$ and $N=\max(a,d)$, this feeds two bounds on the quantity $B_u(G)$ of §4.2 under uniform edge weights. With $\lambda=\lVert G-pJ\rVert_{\mathrm{op}}$ and singular values $\sigma_i$,
 
@@ -362,6 +369,35 @@ The same $\pi$ must serve all row and column restrictions without renormalizing.
 
 Online min-plus matrix-vector products and Viterbi: [Cairo, Farina and Rizzi](https://arxiv.org/abs/1512.00077); conditional limits: [Backurs and Tzamos](https://arxiv.org/abs/1607.04229). Totally monotone search: Aggarwal, Klawe, Moran, Shor and Wilber (SMAWK). Asymptotic spectra of tensors: [Christandl, Vrana and Zuiddam](https://arxiv.org/abs/1709.07851). Magnitude and distance algebras: [Leinster and Shulman](https://arxiv.org/abs/1711.00802). Fredman's trick and dominance: [Chan, Vassilevska Williams and Xu](https://arxiv.org/abs/2303.14572). Max-plus generators: [Butkovič, Schneider and Sergeev](https://arxiv.org/abs/math/0604454). Uniform spacings: [Biau and Devroye, Theorem 1.2](https://luc.devroye.org/Biau%2BDevroye-LecturesontheNearestNeighborMethod-2015.pdf#page=13).
 
+## Machine-checked proofs
+
+The [`lean/`](lean) folder is a Lean 4 project against Mathlib v4.37.0. Every theorem below compiles without `sorry` and depends only on the axioms `propext`, `Classical.choice` and `Quot.sound`.
+
+| Statement | Lean theorem | File |
+| --- | --- | --- |
+| §2.1 A live source among the first $h+1$ strictly beats every live source outside the first four | `shortlist_beaten` | `Certificates.lean` |
+| §2.1 Every live minimizer is among the first four | `shortlist_winner_listed`, `shortlist_winner_listed_add` | `Certificates.lean` |
+| §2.3 The sources passing the box test are exactly the possible winners | `box_winners`, `box_winners_add` | `Certificates.lean` |
+| §2.5 Dominance in two orders | `dominance`, `dominance_strict` | `Certificates.lean` |
+| §3.1 Gap identity for the one-lap objective | `gap_identity` | `OneLapEntropy.lean` |
+| §3.1 $\log_2Z$ is the maximum of the objective | `objective_isGreatest` | `OneLapEntropy.lean` |
+| §3.5 Reciprocal completion inequality | `reciprocal_completion`, `reciprocal_completion_support` | `ReciprocalCompletion.lean` |
+| §3.5 A symmetric idempotent $P$ with $PF=F$ and trace $\operatorname{rank}F$ exists | `exists_range_projector` | `ReciprocalCompletion.lean` |
+
+How the formal statements are set up:
+
+- **§2.1 and §2.3** take an abstract score map $f(\text{source score},\text{edge cost})$ and assume only that it is monotone. The `_add` versions specialize to exact addition in any linearly ordered commutative group. In §2.1 the sources of a column are indexed in ascending cost order.
+- **§3.1** treats the requested pairs as a finite nonempty type and the slacks as real numbers. Terms with zero marginal contribute zero to the entropy.
+- **§3.5** is for real matrices with nonnegative entries over finite index types.
+
+Not formalized: the distributional bounds (§2.2 and the expectation in §2.3), the convex displacement filter (§2.4), every running-time claim, the exponent equivalence of §3.1, and everything else in §3. The Lean proofs are about the mathematical statements. They do not verify the Rust code.
+
+```sh
+cd lean
+lake exe cache get   # downloads prebuilt Mathlib, several GB
+lake build
+```
+
 ## Layout
 
 | Path | Contents |
@@ -371,6 +407,7 @@ Online min-plus matrix-vector products and Viterbi: [Cairo, Farina and Rizzi](ht
 | `docs/search.md` | Proofs for §2 |
 | `docs/kernels.md` | Costs, selection rules and correctness of each kernel |
 | `tools/check_bounds.py` | Exact finite checks of the §2 inequalities |
+| `lean/` | Lean 4 proofs of the statements listed above |
 
 ```sh
 cargo test --all-features
