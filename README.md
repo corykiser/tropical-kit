@@ -11,6 +11,7 @@ C_{ij}=\min_k\,(A_{ik}+B_{kj}),\qquad k_{ij}=\text{the least }k\text{ attaining 
 - **The min-plus exponent is not determined here.** No superquadratic lower bound is proved for unrestricted algorithms, and no known upper bound is improved. Whether the exponent equals two is open.
 - **Machine-checked** means the statement is proved in Lean 4 with Mathlib in [`lean/`](lean), with no `sorry` and only Lean's standard axioms. The [table below](#machine-checked-proofs) lists exactly which statements those are.
 - **Proved here** means the full argument is in [docs/search.md](docs/search.md) or in this file, and the library's tests exercise the code that depends on it.
+- **The one-third conjecture is false.** Earlier versions of this file listed it as open in §4.2. A counterexample is given in [docs/one-third.md](docs/one-third.md) with a certificate that runs on the Python standard library. It is computer-assisted and is not formalized in Lean. No machine-checked statement depended on the conjecture.
 - **Working proof** means a proof is written in the author's research notes and has not been independently reviewed. This file gives the statement and, where it is short, the argument. The full notes are not part of this repository.
 - **No priority is claimed for anything.** No literature search has established that any result below is new. The notes single out four items as candidates for independent review: the reciprocal completion inequality (§3.5, now machine-checked), the crossing-tree parameter (§3.7), the uniform adaptive-rank guarantee (§3.10) and the implicit-generator descent (§3.11).
 - Every kernel returns the exact answer on every valid input. Structure affects running time only.
@@ -227,7 +228,7 @@ Z_\theta=\max_w\sum_e w_e^{\theta}\quad(0<\theta\le1),\qquad Z_0=\#\lbrace\text{
 \lim_{m\to\infty}K_m^{1/m}=\min_{0\le\theta\le1}c^{\theta}Z_\theta .
 ```
 
-At $c=n^{9/4}$ the worst-case exponent of this model lies between $11/4$ and $45/16$. This prices a precomputed cover. It excludes discovery, adaptivity and any algorithm built from other primitives, so no bound for unrestricted multiplication follows.
+At $c=n^{9/4}$ the worst-case exponent of this model lies between $11/4$ and $45/16$. By §4.2 it is strictly above $11/4$. This prices a precomputed cover. It excludes discovery, adaptivity and any algorithm built from other primitives, so no bound for unrestricted multiplication follows.
 
 #### 3.5 A reciprocal completion inequality
 
@@ -256,7 +257,7 @@ For a binary matrix $G$ with $a$ rows, $d$ columns, density $p$ and $N=\max(a,d)
 \frac{B_u(G)}{ad}\le p\sqrt r+\sqrt{p/N}\,\Bigl(\sum_{i>r}\sigma_i^{2}\Bigr)^{1/2}\ \text{ for every }r .
 ```
 
-These give the conjecture of §4.2, up to the subpolynomial loss it tolerates, for spectrally regular graphs and for low-rank graphs. A four-block example defeats the shortcut of keeping a fixed number of singular modes and bounding the rest in operator norm.
+These bound the uniform-weight quantity of §4.2 by $ad$, up to a constant or a subpolynomial factor, for spectrally regular graphs and for low-rank graphs. The bound fails for general graphs (§4.2). A four-block example defeats the shortcut of keeping a fixed number of singular modes and bounding the rest in operator norm.
 
 #### 3.6 Two improvements already make the problem fully hard
 
@@ -330,11 +331,11 @@ A small factorization through arbitrary latent rows is a weaker hypothesis and i
 
 Is $\tau=2$? Open. By §3.1 it is equivalent to building a one-bit plan in $n^{2+o(1)}$ deterministic time on every input, and by §3.9 the low-multiplicity promise would already suffice for a randomized version.
 
-#### 4.2 The one-third conjecture
+#### 4.2 The one-third conjecture is false
 
-**Conjecture.** $Z_{1/3}\le n^2$ for every square tight tensor that arises from a min-plus product.
+**Former conjecture.** $Z_{1/3}\le n^2$ for every square tight tensor that arises from a min-plus product. For the triangles of a tripartite graph on $a$, $b$ and $d$ vertices the same statement reads $Z_{1/3}\le(abd)^{2/3}$.
 
-It is equivalent to the fixed-anchor exponent of §3.4 being exactly $11/4$, and to the following graph question. For a distribution $\pi$ on anchors with $q_e$ the probability that triple $e$ is covered, $Z_{1/3}^{3/2}=\min_\pi\sum_eq_e^{-1/2}$ by Hölder and a first-order condition.
+It was equivalent to the fixed-anchor exponent of §3.4 being exactly $11/4$, and to the following graph question. For a distribution $\pi$ on anchors with $q_e$ the probability that triple $e$ is covered, $Z_{1/3}^{3/2}=\min_\pi\sum_eq_e^{-1/2}$ by Hölder and a first-order condition.
 
 **Question G.** Does every bipartite graph $G\subseteq[a]\times[d]$ carry a single distribution $\pi$ on its edges such that for every induced subgraph $F$
 
@@ -342,10 +343,28 @@ It is equivalent to the fixed-anchor exponent of §3.4 being exactly $11/4$, and
 \sum_{ij\in F}Q_F(i,j)^{-1/2}\le ad,\qquad Q_F(i,j)=\sum_{rc\in F:\ ic,\,rj\in F}\pi_{rc}\ ?
 ```
 
-The same $\pi$ must serve all row and column restrictions without renormalizing. $B(G)$ denotes the least achievable maximum of the left side, and $B_u(G)$ its value for uniform $\pi$. Tensor amplification makes a uniform subpolynomial loss sufficient. Four-cycle-free graphs work, and §3.5 covers two spectral regimes. Uniform weights and weights proportional to an inverse power of coverage both fail on explicit families. Settling the question fixes one cover exponent and does not by itself yield a product algorithm.
+The same $\pi$ must serve all row and column restrictions without renormalizing. $B(G)$ denotes the least achievable maximum of the left side, and $B_u(G)$ its value for uniform $\pi$.
+
+**Answer: no.** [docs/one-third.md](docs/one-third.md) gives the proof. In outline:
+
+- For a distribution $Q$ on a finite alphabet $A\times B\times D$, a quantity $\Phi(Q)$ is defined from entropies of $Q$ and one maximum-entropy problem. It vanishes at product distributions.
+- **Lemma.** If $\Phi(Q)$ is positive, the triangle system whose vertices are words of length $n$ with the letter frequencies of $Q$, and whose edges are pairs of words with the pair frequencies of $Q$, has $Z_{1/3}$ above $(abd)^{2/3}$ for large $n$. The exponent $\log Z_{1/3}/\log(abd)$ tends to at least $2/3+\Phi(Q)/\bigl(3(H(Q_A)+H(Q_B)+H(Q_D))\bigr)$.
+- **Certificate.** An explicit $Q_0$ with entries in multiples of $1/400$ on a $4\times2\times4$ alphabet has $\Phi(Q_0)\ge0.00898$. `tools/one_third_counterexample.py` proves this by weak duality in 50-digit arithmetic. The violation is certified from word length $n=14{,}800$, and the exponent tends to at least $2/3+0.00109$.
+
+The example is a pair of complementary half graphs, one for each witness letter. Larger alphabets of the same shape give larger values, with a certified exponent of at least $2/3+0.0037$.
+
+What survives:
+
+- Every small triangle system satisfies the inequality. All systems with at most $3\times3\times3$, $3\times4\times3$ or $4\times2\times4$ indices were enumerated and solved numerically, and only complete systems reach equality.
+- A single slice, or identical slices, satisfy it by the four-cycle argument. Four-cycle-free graphs pass Question G with uniform weights. §3.5 bounds the uniform-weight quantity for two spectral classes up to constant factors.
+- Uniform weights and weights proportional to an inverse power of coverage fail on explicit families, as before.
+
+By the reductions in the author's notes, which were read and not re-derived, some square tight tensor has $Z_{1/3}$ above $n^2$ and the fixed-anchor exponent at charge $n^{9/4}$ is strictly above $11/4$. Neither statement yields a bound for unrestricted multiplication.
 
 #### 4.3 Further open questions
 
+- **The cover exponent.** Find the worst-case fixed-anchor exponent at charge $n^{9/4}$, now known to be strictly above $11/4$ and at most $45/16$. A related question is the least $\eta$ with $Z_{1/3}\le(abd)^{2/3+\eta}$ for all triangle systems. The examples of §4.2 give $\eta\ge0.0037$.
+- **A small counterexample.** The systems of §4.2 have astronomically many vertices. Find one that can be written down as a graph.
 - **A program-free spectrum.** Remove the reference to programs in §3.2 while keeping the equality.
 - **Pricing a change of presentation.** Find a computable certificate on the three input faces that bounds the cost of locating useful terms, and say how it behaves under products, composition, restriction, potentials and relabeling.
 - **Rank reporting.** Enumerate all batch candidates ahead of the previous fronts in $O(n\log n)$ total after near-quadratic preprocessing, for all query orders at once. One cutoff per phase cannot do it: independent uniform rankings give $\Theta(n\log n)$ candidates and $\Theta(n\log^2n)$ probes.
@@ -356,7 +375,8 @@ The same $\pi$ must serve all row and column restrictions without renormalizing.
 | Tempting inference | What actually holds |
 | --- | --- |
 | Normalized four-cycle density is a monotone search cost | It can rise under restriction: keeping one triple of a full order-two tight tensor moves it from 1 to 1/32 |
-| A bound over all binary supports would prove §4.2 | A four-by-four modular support violates it, and is not a realizable tight tensor |
+| Small cases decide the one-third inequality | Every system up to $4\times2\times4$ satisfies it, yet it fails on type-class systems of word length 14,800 (§4.2) |
+| A violation on some binary support refutes the one-third inequality | A four-by-four modular support violates it and is not a realizable tight tensor; the counterexample of §4.2 needed triangle systems |
 | Asymptotic tensor rank accounts for finding tight terms | The filtered tensor can have the ordinary static exponent |
 | Few incumbent changes mean an easy search | §3.6: two improvements suffice for full hardness |
 | Many adjacent Monge violations make every algorithm slow | A two-group family has a fast tree and a faster split into three Monge rectangles |
@@ -390,7 +410,7 @@ How the formal statements are set up:
 - **§3.1** treats the requested pairs as a finite nonempty type and the slacks as real numbers. Terms with zero marginal contribute zero to the entropy.
 - **§3.5** is for real matrices with nonnegative entries over finite index types.
 
-Not formalized: the distributional bounds (§2.2 and the expectation in §2.3), the convex displacement filter (§2.4), every running-time claim, the exponent equivalence of §3.1, and everything else in §3. The Lean proofs are about the mathematical statements. They do not verify the Rust code.
+Not formalized: the counterexample of §4.2, which rests on a numerical certificate; the distributional bounds (§2.2 and the expectation in §2.3), the convex displacement filter (§2.4), every running-time claim, the exponent equivalence of §3.1, and everything else in §3. The Lean proofs are about the mathematical statements. They do not verify the Rust code.
 
 ```sh
 cd lean
@@ -406,13 +426,16 @@ lake build
 | `tests/`, `examples/`, `benches/` | Integration tests, four worked examples, a timing harness |
 | `docs/search.md` | Proofs for §2 |
 | `docs/kernels.md` | Costs, selection rules and correctness of each kernel |
+| `docs/one-third.md` | Disproof of the one-third conjecture |
 | `tools/check_bounds.py` | Exact finite checks of the §2 inequalities |
+| `tools/one_third_counterexample.py` | Certificate for §4.2, standard library only |
 | `lean/` | Lean 4 proofs of the statements listed above |
 
 ```sh
 cargo test --all-features
 cargo run --release --example plant_schedule
 python3 tools/check_bounds.py
+python3 tools/one_third_counterexample.py
 ```
 
 ## License
